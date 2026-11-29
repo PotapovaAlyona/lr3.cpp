@@ -54,11 +54,13 @@ public:
 class OpenHashTable {
 private:
     char** table;
+    bool* isDeleted;
     int tableSize;
     int elementCount;
     char tableName[20];
 
-    int hashFunction(const char* key) const;
+    int hashFunction1(const char* key) const;
+    int hashFunction2(const char* key) const;
 
 public:
     OpenHashTable();

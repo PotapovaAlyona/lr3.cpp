@@ -1,6 +1,6 @@
 #include "HashTable.h"
 
-// --- ChainHashTable ---
+// --- ChainHashTable (Метод цепочек) ---
 
 ChainHashTable::ChainHashTable() : tableSize(10), elementCount(0) {
     table = new ChainNode*[tableSize];
@@ -115,19 +115,27 @@ void ChainHashTable::load(std::ifstream& file) {
     }
 }
 
-// --- OpenHashTable ---
+// --- OpenHashTable (Двойное хеширование) ---
 
-OpenHashTable::OpenHashTable() : tableSize(10), elementCount(0) {
+OpenHashTable::OpenHashTable() : tableSize(11), elementCount(0) {
     table = new char*[tableSize];
-    for (int i = 0; i < tableSize; ++i) table[i] = nullptr;
+    isDeleted = new bool[tableSize];
+    for (int i = 0; i < tableSize; ++i) {
+        table[i] = nullptr;
+        isDeleted[i] = false;
+    }
     tableName[0] = '\0';
 }
 
 OpenHashTable::OpenHashTable(int size) : elementCount(0) {
-    if (size <= 0) size = 10;
+    if (size <= 0) size = 11;
     tableSize = size;
     table = new char*[tableSize];
-    for (int i = 0; i < tableSize; ++i) table[i] = nullptr;
+    isDeleted = new bool[tableSize];
+    for (int i = 0; i < tableSize; ++i) {
+        table[i] = nullptr;
+        isDeleted[i] = false;
+    }
     tableName[0] = '\0';
 }
 
@@ -136,15 +144,27 @@ OpenHashTable::~OpenHashTable() {
         delete[] table[i];
     }
     delete[] table;
+    delete[] isDeleted;
 }
 
-int OpenHashTable::hashFunction(const char* key) const {
+int OpenHashTable::hashFunction1(const char* key) const {
     unsigned long hash = 5381;
     int c;
     while ((c = static_cast<unsigned char>(*key++))) {
         hash = ((hash << 5) + hash) + c;
     }
     return static_cast<int>(hash % tableSize);
+}
+
+int OpenHashTable::hashFunction2(const char* key) const {
+    unsigned long hash = 0;
+    int c;
+    while ((c = static_cast<unsigned char>(*key++))) {
+        hash = hash * 31 + c;
+    }
+    int step = 7 - static_cast<int>(hash % 7);
+    if (step % tableSize == 0) step = 1;
+    return step;
 }
 
 void OpenHashTable::setName(const char* name) {
@@ -158,22 +178,43 @@ const char* OpenHashTable::getName() const {
 
 void OpenHashTable::insert(const char* key) {
     if (elementCount >= tableSize || contains(key)) return;
-    int idx = hashFunction(key);
+    int idx = hashFunction1(key);
+    int step = hashFunction2(key);
+    int firstDeleted = -1;
+
     for (int i = 0; i < tableSize; ++i) {
-        int probe = (idx + i) % tableSize;
+        int probe = (idx + i * step) % tableSize;
         if (table[probe] == nullptr) {
-            table[probe] = new char[std::strlen(key) + 1];
-            std::strcpy(table[probe], key);
-            elementCount++;
-            return;
+            if (isDeleted[probe]) {
+                if (firstDeleted == -1) firstDeleted = probe;
+            } else {
+                int target = (firstDeleted != -1) ? firstDeleted : probe;
+                table[target] = new char[std::strlen(key) + 1];
+                std::strcpy(table[target], key);
+                isDeleted[target] = false;
+                elementCount++;
+                return;
+            }
         }
+    }
+
+    if (firstDeleted != -1) {
+        table[firstDeleted] = new char[std::strlen(key) + 1];
+        std::strcpy(table[firstDeleted], key);
+        isDeleted[firstDeleted] = false;
+        elementCount++;
     }
 }
 
 bool OpenHashTable::contains(const char* key) const {
-    int idx = hashFunction(key);
+    int idx = hashFunction1(key);
+    int step = hashFunction2(key);
+
     for (int i = 0; i < tableSize; ++i) {
-        int probe = (idx + i) % tableSize;
+        int probe = (idx + i * step) % tableSize;
+        if (table[probe] == nullptr && !isDeleted[probe]) {
+            return false;
+        }
         if (table[probe] != nullptr && std::strcmp(table[probe], key) == 0) {
             return true;
         }
@@ -182,12 +223,18 @@ bool OpenHashTable::contains(const char* key) const {
 }
 
 bool OpenHashTable::remove(const char* key) {
-    int idx = hashFunction(key);
+    int idx = hashFunction1(key);
+    int step = hashFunction2(key);
+
     for (int i = 0; i < tableSize; ++i) {
-        int probe = (idx + i) % tableSize;
+        int probe = (idx + i * step) % tableSize;
+        if (table[probe] == nullptr && !isDeleted[probe]) {
+            return false;
+        }
         if (table[probe] != nullptr && std::strcmp(table[probe], key) == 0) {
             delete[] table[probe];
             table[probe] = nullptr;
+            isDeleted[probe] = true;
             elementCount--;
             return true;
         }
@@ -196,7 +243,7 @@ bool OpenHashTable::remove(const char* key) {
 }
 
 void OpenHashTable::print() const {
-    std::cout << "Хеш-таблица (открытая адресация) " << tableName << ":\n";
+    std::cout << "Хеш-таблица (двойное хеширование) " << tableName << ":\n";
     for (int i = 0; i < tableSize; ++i) {
         if (table[i] != nullptr) {
             std::cout << "  [" << i << "]: " << table[i] << "\n";
