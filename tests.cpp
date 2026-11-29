@@ -315,25 +315,68 @@ TEST(HashTableTest, ChainAndOpenHashTables) {
 // 7. Тесты Database (CLI команды)
 TEST(DatabaseTest, CommandsAndFilePersistence) {
     Database db;
+    // Массив
     db.processCommand("MPUSHTOEND arr1 val1");
-    db.processCommand("FPUSH fl1 val1");
-    db.processCommand("LPUSH dl1 val1");
-    db.processCommand("SPUSH st1 val1");
-    db.processCommand("QPUSH q1 val1");
+    db.processCommand("MPUSHTOEND arr1 val2");
+    db.processCommand("MPUSHTOINDEX arr1 1 val_mid");
+    db.processCommand("MGET arr1 1");
+    db.processCommand("MSET arr1 1 val_new");
+    db.processCommand("MLENGTH arr1");
+    db.processCommand("MDEL arr1 1");
+
+    // Односвязный список
+    db.processCommand("FPUSHHEAD fl1 a");
+    db.processCommand("FPUSHTAIL fl1 d");
+    db.processCommand("FPUSHAFTER fl1 a b");
+    db.processCommand("FPUSHBEFORE fl1 d c");
+    db.processCommand("FGET fl1");
+    db.processCommand("FFIND fl1 c");
+    db.processCommand("FDELAFTER fl1 a");
+    db.processCommand("FDELBEFORE fl1 d");
+    db.processCommand("FDELVALUE fl1 d");
+
+    // Двусвязный список
+    db.processCommand("LPUSHHEAD dl1 1");
+    db.processCommand("LPUSHTAIL dl1 4");
+    db.processCommand("LPUSHAFTER dl1 1 2");
+    db.processCommand("LPUSHBEFORE dl1 4 3");
+    db.processCommand("LGET dl1");
+    db.processCommand("LFIND dl1 3");
+    db.processCommand("LDELAFTER dl1 1");
+    db.processCommand("LDELBEFORE dl1 4");
+    db.processCommand("LDELVALUE dl1 4");
+
+    // Стек и очередь
+    db.processCommand("SPUSH st1 s1");
+    db.processCommand("SGET st1");
+    db.processCommand("SPOP st1");
+    db.processCommand("QPUSH q1 q1");
+    db.processCommand("QGET q1");
+    db.processCommand("QPOP q1");
+
+    // АВЛ-дерево и хеш-таблицы
     db.processCommand("TINSERT tr1 42");
     db.processCommand("TINSERT tr1 20");
+    db.processCommand("TSEARCH tr1 42");
     db.processCommand("TDEL tr1 20");
     db.processCommand("HINSERT ht1 key1");
+    db.processCommand("HSEARCH ht1 key1");
+    db.processCommand("HDEL ht1 key1");
+    db.processCommand("OHINSERT oht1 okey1");
+    db.processCommand("OHSEARCH oht1 okey1");
+    db.processCommand("OHDEL oht1 okey1");
+
+    // Вывод и сохранение
+    db.processCommand("PRINT");
     db.processCommand("PRINT arr1");
-    db.processCommand("PRINT tr1");
     db.processCommand("UNKNOWN_CMD test");
 
     db.saveToFile("test_db_full.txt");
     Database db2;
     db2.loadFromFile("test_db_full.txt");
-    db2.processCommand("PRINT ht1");
     std::remove("test_db_full.txt");
 }
+
 // 8. Тесты Serializer (текстовый и бинарный форматы)
 TEST(SerializerTest, TextAndBinarySerialization) {
     DynamicArray arr;
