@@ -2,13 +2,13 @@
 #define SERIALIZER_H
 
 #include <string>
-#include "array.h"
-#include "ForwardList.h"
-#include "DoubleList.h"
-#include "stack.h"
-#include "queue.h"
-#include "tree.h"
-#include "HashTable.h"
+#include "structures/array.h"
+#include "structures/ForwardList.h"
+#include "structures/DoubleList.h"
+#include "structures/stack.h"
+#include "structures/queue.h"
+#include "structures/tree.h"
+#include "structures/HashTable.h"
 
 class Serializer {
 public:

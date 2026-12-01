@@ -2,13 +2,13 @@
 #include <fstream>
 #include <cstdio>
 #include "serializer.h"
-#include "array.h"
-#include "ForwardList.h"
-#include "DoubleList.h"
-#include "stack.h"
-#include "queue.h"
-#include "tree.h"
-#include "HashTable.h"
+#include "structures/array.h"
+#include "structures/ForwardList.h"
+#include "structures/DoubleList.h"
+#include "structures/stack.h"
+#include "structures/queue.h"
+#include "structures/tree.h"
+#include "structures/HashTable.h"
 #include "database.h"
 
 // 1. Тесты DynamicArray
@@ -311,7 +311,6 @@ TEST(HashTableTest, ChainAndOpenHashTables) {
     EXPECT_TRUE(oht.remove("k2"));
     EXPECT_FALSE(oht.remove("k2"));
 }
-
 // 7. Тесты Database (CLI команды)
 TEST(DatabaseTest, CommandsAndFilePersistence) {
     Database db;
