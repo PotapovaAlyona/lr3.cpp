@@ -1,9 +1,10 @@
+//реализация двусвяз списка
 #include "DoubleList.h"
-
+//иконструктор ниц двусвяз списка
 DoubleList::DoubleList() : head(nullptr), tail(nullptr) {
     name[0] = '\0';
 }
-
+//деструктор 
 DoubleList::~DoubleList() {
     while (head != nullptr) {
         DNode* next = head->next;
@@ -12,22 +13,22 @@ DoubleList::~DoubleList() {
     }
     tail = nullptr;
 }
-
+//установка строкового имя списка
 void DoubleList::setName(const char* n) {
     std::strncpy(name, n, 19);
     name[19] = '\0';
 }
-
+//возвр текущ имя списка
 const char* DoubleList::getName() const {
     return name;
 }
-
+//очищает текущ список и иниц нач узлом
 void DoubleList::create(const std::string& keyBegin) {
     while (head != nullptr) deleteHead();
     auto* newNode = new DNode(keyBegin);
     head = tail = newNode;
 }
-
+//добав новый узел в конец
 void DoubleList::addToEnd(const std::string& key) {
     auto* newNode = new DNode(key);
     if (head == nullptr) {
@@ -38,7 +39,7 @@ void DoubleList::addToEnd(const std::string& key) {
     tail->next = newNode;
     tail = newNode;
 }
-
+//добав в начло
 void DoubleList::addToBeginning(const std::string& key) {
     auto* newNode = new DNode(key);
     if (head == nullptr) {
@@ -49,7 +50,7 @@ void DoubleList::addToBeginning(const std::string& key) {
     head->prev = newNode;
     head = newNode;
 }
-
+//встав новый узел перед target
 void DoubleList::addBeforeNode(DNode* targetNode, const std::string& key) {
     if (targetNode == nullptr) return;
     if (targetNode == head) {
@@ -62,7 +63,7 @@ void DoubleList::addBeforeNode(DNode* targetNode, const std::string& key) {
     targetNode->prev->next = newNode;
     targetNode->prev = newNode;
 }
-
+//после
 void DoubleList::addAfterNode(DNode* targetNode, const std::string& key) {
     if (targetNode == nullptr) return;
     if (targetNode == tail) {
@@ -75,7 +76,7 @@ void DoubleList::addAfterNode(DNode* targetNode, const std::string& key) {
     targetNode->next->prev = newNode;
     targetNode->next = newNode;
 }
-
+//удалляет первый узел
 void DoubleList::deleteHead() {
     if (head == nullptr) return;
     DNode* temp = head;

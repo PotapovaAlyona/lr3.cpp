@@ -1,3 +1,4 @@
+//тстирование и замер скорости работы струкутр
 #include <iostream>
 #include <iomanip>
 #include <chrono>
@@ -17,7 +18,7 @@ int main() {
     std::cout << "| Структура   | Время (μs) | Операции |\n";
     std::cout << "|-------------|------------|----------|\n";
 
-    {
+    { //замер скорости добав 1500 эл в конец односвяз
         ForwardList fl;
         auto start = high_resolution_clock::now();
         for (int i = 0; i < 1500; ++i) fl.addToEnd("val_" + std::to_string(i));
@@ -51,7 +52,7 @@ int main() {
         std::cout << "| Queue       | " << std::setw(10) << duration_cast<microseconds>(end - start).count()
                   << " | " << std::setw(8) << 7500 << " |\n";
     }
-    {
+    { //в самобалансирующееся авл дерево
         AVLTree tree;
         auto start = high_resolution_clock::now();
         for (int i = 0; i < 1500; ++i) tree.insert(i);

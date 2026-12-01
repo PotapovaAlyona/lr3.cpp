@@ -14,12 +14,12 @@ int main(int argc, char* argv[]) {
             query = argv[++i];
         }
     }
-
+//проверка налияи обоих параметров запуска
     if (filename.empty() || query.empty()) {
         std::cerr << "Использование: ./lr3 --file <путь_к_файлу> --query '<команда>'\n";
         return 1;
     }
-
+//загрузка БД
     Database db;
     db.loadFromFile(filename);
     db.processCommand(query);

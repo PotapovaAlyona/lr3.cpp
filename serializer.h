@@ -12,7 +12,7 @@
 
 class Serializer {
 public:
-    // Текстовый формат
+    // Текстовый формат созр и загруз
     static void saveArrayText(const DynamicArray& arr, const std::string& filename);
     static void loadArrayText(DynamicArray& arr, const std::string& filename);
 

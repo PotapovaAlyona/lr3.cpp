@@ -1,13 +1,16 @@
+//реализация хэш таблицы
 #include "HashTable.h"
+// 1. ChainHashTable  методом цепочек
 
-// --- ChainHashTable (Метод цепочек) ---
 
+// Конструктор выделяет массив из 10 бакетов (указателей на цепочки)
 ChainHashTable::ChainHashTable() : tableSize(10), elementCount(0) {
     table = new ChainNode*[tableSize];
     for (int i = 0; i < tableSize; ++i) table[i] = nullptr;
     tableName[0] = '\0';
 }
 
+// Конструктор с заданным размером таблицы
 ChainHashTable::ChainHashTable(int size) : elementCount(0) {
     if (size <= 0) size = 10;
     tableSize = size;
@@ -16,6 +19,7 @@ ChainHashTable::ChainHashTable(int size) : elementCount(0) {
     tableName[0] = '\0';
 }
 
+// Деструктор: удаляет все узлы во всех цепочках и освобождает массив бакетов
 ChainHashTable::~ChainHashTable() {
     for (int i = 0; i < tableSize; ++i) {
         ChainNode* curr = table[i];
@@ -28,6 +32,7 @@ ChainHashTable::~ChainHashTable() {
     delete[] table;
 }
 
+// Хеш-функция  преобразует строку в индекс бакета
 int ChainHashTable::hashFunction(const char* key) const {
     unsigned long hash = 5381;
     int c;
@@ -37,15 +42,18 @@ int ChainHashTable::hashFunction(const char* key) const {
     return static_cast<int>(hash % tableSize);
 }
 
+// Устанавливает строковое имя таблицы 
 void ChainHashTable::setName(const char* name) {
     std::strncpy(tableName, name, 19);
     tableName[19] = '\0';
 }
 
+// Возвращает текущее имя таблицы
 const char* ChainHashTable::getName() const {
     return tableName;
 }
 
+// Добавляет уникальный ключ в начало односвязного списка 
 void ChainHashTable::insert(const char* key) {
     if (contains(key)) return;
     int idx = hashFunction(key);
@@ -55,6 +63,7 @@ void ChainHashTable::insert(const char* key) {
     elementCount++;
 }
 
+// Проверяет наличие ключа в цепочке по вычисленному индексу бакета 
 bool ChainHashTable::contains(const char* key) const {
     int idx = hashFunction(key);
     ChainNode* curr = table[idx];
@@ -65,6 +74,7 @@ bool ChainHashTable::contains(const char* key) const {
     return false;
 }
 
+// Удаляет узел с заданным ключом из цепочки бакета 
 bool ChainHashTable::remove(const char* key) {
     int idx = hashFunction(key);
     ChainNode* curr = table[idx];
@@ -83,6 +93,7 @@ bool ChainHashTable::remove(const char* key) {
     return false;
 }
 
+// Выводит все непустые бакеты и их цепочки элементов в консоль
 void ChainHashTable::print() const {
     std::cout << "Хеш-таблица (цепочки) " << tableName << ":\n";
     for (int i = 0; i < tableSize; ++i) {
@@ -96,6 +107,7 @@ void ChainHashTable::print() const {
     }
 }
 
+// Сохраняет имя, количество элементов и все ключи таблицы в текстовый файловый поток
 void ChainHashTable::save(std::ofstream& file) const {
     file << tableName << " " << elementCount << " ";
     for (int i = 0; i < tableSize; ++i) {
@@ -106,6 +118,7 @@ void ChainHashTable::save(std::ofstream& file) const {
     file << "\n";
 }
 
+// Загружает имя, количество элементов и ключи таблицы из текстового файлового потока
 void ChainHashTable::load(std::ifstream& file) {
     int count = 0;
     if (!(file >> tableName >> count)) return;
@@ -114,9 +127,9 @@ void ChainHashTable::load(std::ifstream& file) {
         if (file >> val) insert(val.c_str());
     }
 }
+// 2. OpenHashTable (двойное хеширование)
 
-// --- OpenHashTable (Двойное хеширование) ---
-
+// Конструктор выделяет таблицу на 11 ячеек и массив флагов удаления 
 OpenHashTable::OpenHashTable() : tableSize(11), elementCount(0) {
     table = new char*[tableSize];
     isDeleted = new bool[tableSize];
@@ -127,6 +140,7 @@ OpenHashTable::OpenHashTable() : tableSize(11), elementCount(0) {
     tableName[0] = '\0';
 }
 
+// Конструктор с заданным размером таблицы
 OpenHashTable::OpenHashTable(int size) : elementCount(0) {
     if (size <= 0) size = 11;
     tableSize = size;
@@ -139,6 +153,7 @@ OpenHashTable::OpenHashTable(int size) : elementCount(0) {
     tableName[0] = '\0';
 }
 
+// Деструктор: освобождает память под каждую строку и служебные массивы
 OpenHashTable::~OpenHashTable() {
     for (int i = 0; i < tableSize; ++i) {
         delete[] table[i];
@@ -147,6 +162,7 @@ OpenHashTable::~OpenHashTable() {
     delete[] isDeleted;
 }
 
+// Первичная хеш-функция (djb2): вычисляет начальный индекс ячейки
 int OpenHashTable::hashFunction1(const char* key) const {
     unsigned long hash = 5381;
     int c;
@@ -156,6 +172,7 @@ int OpenHashTable::hashFunction1(const char* key) const {
     return static_cast<int>(hash % tableSize);
 }
 
+// Вторичная хеш-функция: вычисляет ненулевой шаг смещения при коллизии (пробировании)
 int OpenHashTable::hashFunction2(const char* key) const {
     unsigned long hash = 0;
     int c;
@@ -167,15 +184,18 @@ int OpenHashTable::hashFunction2(const char* key) const {
     return step;
 }
 
+// Устанавливает строковое имя таблицы
 void OpenHashTable::setName(const char* name) {
     std::strncpy(tableName, name, 19);
     tableName[19] = '\0';
 }
 
+// Возвращает текущее имя таблицы
 const char* OpenHashTable::getName() const {
     return tableName;
 }
 
+// Вставляет ключ в таблицу с разрешением коллизий методом двойного хеширования:
 void OpenHashTable::insert(const char* key) {
     if (elementCount >= tableSize || contains(key)) return;
     int idx = hashFunction1(key);
@@ -206,6 +226,7 @@ void OpenHashTable::insert(const char* key) {
     }
 }
 
+// Ищет ключ по последовательности пробирования (останавливается только на полностью пустой ячейке)
 bool OpenHashTable::contains(const char* key) const {
     int idx = hashFunction1(key);
     int step = hashFunction2(key);
@@ -222,6 +243,7 @@ bool OpenHashTable::contains(const char* key) const {
     return false;
 }
 
+// Удаляет ключ из ячейки и помечает её флагом isDeleted = true, чтобы не разорвать цепочку поиска
 bool OpenHashTable::remove(const char* key) {
     int idx = hashFunction1(key);
     int step = hashFunction2(key);
@@ -242,6 +264,7 @@ bool OpenHashTable::remove(const char* key) {
     return false;
 }
 
+// Выводит все занятые ячейки и хранящиеся в них ключи в консоль
 void OpenHashTable::print() const {
     std::cout << "Хеш-таблица (двойное хеширование) " << tableName << ":\n";
     for (int i = 0; i < tableSize; ++i) {
@@ -251,6 +274,7 @@ void OpenHashTable::print() const {
     }
 }
 
+// Сохраняет имя, количество элементов и все ключи таблицы в текстовый файловый поток
 void OpenHashTable::save(std::ofstream& file) const {
     file << tableName << " " << elementCount << " ";
     for (int i = 0; i < tableSize; ++i) {
@@ -259,6 +283,7 @@ void OpenHashTable::save(std::ofstream& file) const {
     file << "\n";
 }
 
+// Загружает имя, количество элементов и ключи таблицы из текстового файлового потока
 void OpenHashTable::load(std::ifstream& file) {
     int count = 0;
     if (!(file >> tableName >> count)) return;

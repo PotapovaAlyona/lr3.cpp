@@ -1,79 +1,92 @@
 #include "database.h"
 
+// Конструктор: инициализирует пустую базу данных
 Database::Database() {
     init();
 }
 
+// Деструктор: освобождает ресурсы всех структур при удалении базы
 Database::~Database() {
     destroy();
 }
 
+// Обнуляет все счётчики созданных структур данных
 void Database::init() {
     arrayCount = forwardListCount = doubleListCount = 0;
     stackCount = queueCount = treeCount = 0;
     chainTableCount = openTableCount = 0;
 }
 
+// Очищает память деревьев и сбрасывает счётчики базы в начальное состояние
 void Database::destroy() {
     for (int i = 0; i < treeCount; ++i) trees[i].destroy();
     init();
 }
 
+// Ищет динамический массив по имени (возвращает nullptr, если не найден)
 DynamicArray* Database::findArray(const char* name) {
     for (int i = 0; i < arrayCount; ++i)
         if (std::strcmp(arrays[i].getName(), name) == 0) return &arrays[i];
     return nullptr;
 }
 
+// Ищет односвязный список по имени
 ForwardList* Database::findForwardList(const char* name) {
     for (int i = 0; i < forwardListCount; ++i)
         if (std::strcmp(forwardLists[i].getName(), name) == 0) return &forwardLists[i];
     return nullptr;
 }
 
+// Ищет двусвязный список по имени
 DoubleList* Database::findDoubleList(const char* name) {
     for (int i = 0; i < doubleListCount; ++i)
         if (std::strcmp(doubleLists[i].getName(), name) == 0) return &doubleLists[i];
     return nullptr;
 }
 
+// Ищет стек по имени
 Stack* Database::findStack(const char* name) {
     for (int i = 0; i < stackCount; ++i)
         if (std::strcmp(stacks[i].getName(), name) == 0) return &stacks[i];
     return nullptr;
 }
 
+// Ищет очередь по имени
 Queue* Database::findQueue(const char* name) {
     for (int i = 0; i < queueCount; ++i)
         if (std::strcmp(queues[i].getName(), name) == 0) return &queues[i];
     return nullptr;
 }
 
+// Ищет АВЛ-дерево по имени
 AVLTree* Database::findTree(const char* name) {
     for (int i = 0; i < treeCount; ++i)
         if (std::strcmp(trees[i].getName(), name) == 0) return &trees[i];
     return nullptr;
 }
 
+// Ищет хеш-таблицу с методом цепочек по имени
 ChainHashTable* Database::findChainTable(const char* name) {
     for (int i = 0; i < chainTableCount; ++i)
         if (std::strcmp(chainTables[i].getName(), name) == 0) return &chainTables[i];
     return nullptr;
 }
 
+// Ищет хеш-таблицу с открытой адресацией по имени
 OpenHashTable* Database::findOpenTable(const char* name) {
     for (int i = 0; i < openTableCount; ++i)
         if (std::strcmp(openTables[i].getName(), name) == 0) return &openTables[i];
     return nullptr;
 }
 
+// Разбирает входную строковую CLI-команду и вызывает соответствующий метод нужной структуры данных
 void Database::processCommand(const std::string& command) {
     std::istringstream iss(command);
     std::string cmd, name, arg1, arg2;
     int idx = 0;
     iss >> cmd;
 
-    // --- 1. Динамический массив (M) ---
+    // Динамический массив
     if (cmd == "MPUSHTOEND") {
         iss >> name >> arg1;
         DynamicArray* arr = findArray(name.c_str());
@@ -106,7 +119,7 @@ void Database::processCommand(const std::string& command) {
         if (auto* arr = findArray(name.c_str())) std::cout << arr->getLength() << "\n";
     }
 
-    // --- 2. Односвязный список (F) ---
+    // Односвязный список 
     else if (cmd == "FPUSHHEAD") {
         iss >> name >> arg1;
         ForwardList* fl = findForwardList(name.c_str());
@@ -171,7 +184,7 @@ void Database::processCommand(const std::string& command) {
         }
     }
 
-    // --- 3. Двусвязный список (L) ---
+    // Двусвязный список 
     else if (cmd == "LPUSHHEAD") {
         iss >> name >> arg1;
         DoubleList* dl = findDoubleList(name.c_str());
@@ -219,6 +232,24 @@ void Database::processCommand(const std::string& command) {
             dl->deleteAfterNode(dl->findNodeByValue(arg1));
             std::cout << "Удален элемент после " << arg1 << "\n";
         }
+    }
+    else if (cmd == "LPUSHBEFORE") {
+        iss >> name >> arg1 >> arg2;
+        if (auto* dl = findDoubleList(name.c_str())) {
+            dl->addBeforeNode(dl->findNodeByValue(arg1), arg2);
+            std::cout << arg2 << "\n";
+        }
+    } else if (cmd == "LDELVALUE") {
+        iss >> name >> arg1;
+        if (auto* dl = findDoubleList(name.c_str())) {
+            if (dl->deleteByValue(arg1)) std::cout << "Удален элемент " << arg1 << "\n";
+        }
+    } else if (cmd == "LDELAFTER") {
+        iss >> name >> arg1;
+        if (auto* dl = findDoubleList(name.c_str())) {
+            dl->deleteAfterNode(dl->findNodeByValue(arg1));
+            std::cout << "Удален элемент после " << arg1 << "\n";
+        }
     } else if (cmd == "LDELBEFORE") {
         iss >> name >> arg1;
         if (auto* dl = findDoubleList(name.c_str())) {
@@ -236,66 +267,55 @@ void Database::processCommand(const std::string& command) {
         }
     }
 
-    // --- 4. Стек (S) ---
+    // Стек и Очередь
     else if (cmd == "SPUSH") {
         iss >> name >> arg1;
         Stack* st = findStack(name.c_str());
         if (!st && stackCount < MAX_STRUCTURES) {
             st = &stacks[stackCount++];
             st->setName(name.c_str());
-            std::cout << "Создан новый стек: " << name << "\n";
+            st->create();
         }
         if (st) { st->push(arg1); std::cout << arg1 << "\n"; }
     } else if (cmd == "SPOP") {
         iss >> name;
-        if (auto* st = findStack(name.c_str()))
-            std::cout << "Извлечен элемент: " << st->pop() << "\n";
-    } else if (cmd == "SGET") {
-        iss >> name;
-        if (auto* st = findStack(name.c_str())) std::cout << st->peek() << "\n";
-    }
-
-    // --- 5. Очередь (Q) ---
-    else if (cmd == "QPUSH") {
+        if (auto* st = findStack(name.c_str())) std::cout << st->pop() << "\n";
+    } else if (cmd == "QPUSH") {
         iss >> name >> arg1;
         Queue* q = findQueue(name.c_str());
         if (!q && queueCount < MAX_STRUCTURES) {
             q = &queues[queueCount++];
             q->setName(name.c_str());
-            std::cout << "Создана новая очередь: " << name << "\n";
+            q->create();
         }
         if (q) { q->enqueue(arg1); std::cout << arg1 << "\n"; }
     } else if (cmd == "QPOP") {
         iss >> name;
-        if (auto* q = findQueue(name.c_str()))
-            std::cout << "Извлечен элемент: " << q->dequeue() << "\n";
-    } else if (cmd == "QGET") {
-        iss >> name;
-        if (auto* q = findQueue(name.c_str())) std::cout << q->peek() << "\n";
+        if (auto* q = findQueue(name.c_str())) std::cout << q->dequeue() << "\n";
     }
 
-    // --- 6. АВЛ-дерево (T) ---
+    // АВЛ-дерево
     else if (cmd == "TINSERT") {
-        iss >> name >> arg1;
+        int val = 0; iss >> name >> val;
         AVLTree* t = findTree(name.c_str());
         if (!t && treeCount < MAX_STRUCTURES) {
             t = &trees[treeCount++];
             t->setName(name.c_str());
-            std::cout << "Создано новое АВЛ-дерево: " << name << "\n";
+            t->create();
         }
-        if (t) { t->insert(std::stoi(arg1)); std::cout << arg1 << "\n"; }
-    } else if (cmd == "TDEL" || cmd == "TDELETE") {
-        iss >> name >> arg1;
+        if (t) { t->insert(val); std::cout << val << "\n"; }
+    } else if (cmd == "TDEL") {
+        int val = 0; iss >> name >> val;
         if (auto* t = findTree(name.c_str())) {
-            if (t->remove(std::stoi(arg1))) std::cout << "Удален элемент " << arg1 << "\n";
+            if (t->remove(val)) std::cout << "Удален узел " << val << "\n";
         }
     } else if (cmd == "TSEARCH") {
-        iss >> name >> arg1;
+        int val = 0; iss >> name >> val;
         if (auto* t = findTree(name.c_str()))
-            std::cout << (t->search(std::stoi(arg1)) ? "TRUE" : "FALSE") << "\n";
+            std::cout << (t->search(val) ? "TRUE" : "FALSE") << "\n";
     }
 
-    // --- 7. Хеш-таблицы (H - цепочки, OH - двойное хеширование) ---
+    // Хеш-таблицы (метод цепочек и двойное хеширование)
     else if (cmd == "HINSERT") {
         iss >> name >> arg1;
         ChainHashTable* ht = findChainTable(name.c_str());
@@ -304,15 +324,15 @@ void Database::processCommand(const std::string& command) {
             ht->setName(name.c_str());
         }
         if (ht) { ht->insert(arg1.c_str()); std::cout << arg1 << "\n"; }
-    } else if (cmd == "HSEARCH") {
-        iss >> name >> arg1;
-        if (auto* ht = findChainTable(name.c_str()))
-            std::cout << (ht->contains(arg1.c_str()) ? "TRUE" : "FALSE") << "\n";
     } else if (cmd == "HDEL") {
         iss >> name >> arg1;
         if (auto* ht = findChainTable(name.c_str())) {
             if (ht->remove(arg1.c_str())) std::cout << "Удален ключ " << arg1 << "\n";
         }
+    } else if (cmd == "HSEARCH") {
+        iss >> name >> arg1;
+        if (auto* ht = findChainTable(name.c_str()))
+            std::cout << (ht->contains(arg1.c_str()) ? "TRUE" : "FALSE") << "\n";
     } else if (cmd == "OHINSERT") {
         iss >> name >> arg1;
         OpenHashTable* oht = findOpenTable(name.c_str());
@@ -321,44 +341,33 @@ void Database::processCommand(const std::string& command) {
             oht->setName(name.c_str());
         }
         if (oht) { oht->insert(arg1.c_str()); std::cout << arg1 << "\n"; }
-    } else if (cmd == "OHSEARCH") {
-        iss >> name >> arg1;
-        if (auto* oht = findOpenTable(name.c_str()))
-            std::cout << (oht->contains(arg1.c_str()) ? "TRUE" : "FALSE") << "\n";
     } else if (cmd == "OHDEL") {
         iss >> name >> arg1;
         if (auto* oht = findOpenTable(name.c_str())) {
             if (oht->remove(arg1.c_str())) std::cout << "Удален ключ " << arg1 << "\n";
         }
+    } else if (cmd == "OHSEARCH") {
+        iss >> name >> arg1;
+        if (auto* oht = findOpenTable(name.c_str()))
+            std::cout << (oht->contains(arg1.c_str()) ? "TRUE" : "FALSE") << "\n";
     }
 
-    // --- 8. Вывод (PRINT) ---
+    // Вывод всех созданных структур
     else if (cmd == "PRINT") {
-        iss >> name;
-        if (name.empty()) {
-            for (int i = 0; i < arrayCount; ++i) arrays[i].print();
-            for (int i = 0; i < forwardListCount; ++i) forwardLists[i].print();
-            for (int i = 0; i < doubleListCount; ++i) doubleLists[i].print();
-            for (int i = 0; i < stackCount; ++i) stacks[i].print();
-            for (int i = 0; i < queueCount; ++i) queues[i].print();
-            for (int i = 0; i < treeCount; ++i) trees[i].print();
-            for (int i = 0; i < chainTableCount; ++i) chainTables[i].print();
-            for (int i = 0; i < openTableCount; ++i) openTables[i].print();
-        } else {
-            if (auto* a = findArray(name.c_str())) a->print();
-            else if (auto* f = findForwardList(name.c_str())) f->print();
-            else if (auto* d = findDoubleList(name.c_str())) d->print();
-            else if (auto* s = findStack(name.c_str())) s->print();
-            else if (auto* q = findQueue(name.c_str())) q->print();
-            else if (auto* t = findTree(name.c_str())) t->print();
-            else if (auto* h = findChainTable(name.c_str())) h->print();
-            else if (auto* o = findOpenTable(name.c_str())) o->print();
-        }
+        for (int i = 0; i < arrayCount; ++i) arrays[i].print();
+        for (int i = 0; i < forwardListCount; ++i) forwardLists[i].print();
+        for (int i = 0; i < doubleListCount; ++i) doubleLists[i].print();
+        for (int i = 0; i < stackCount; ++i) stacks[i].print();
+        for (int i = 0; i < queueCount; ++i) queues[i].print();
+        for (int i = 0; i < treeCount; ++i) trees[i].print();
+        for (int i = 0; i < chainTableCount; ++i) chainTables[i].print();
+        for (int i = 0; i < openTableCount; ++i) openTables[i].print();
     } else {
         std::cout << "Неизвестная команда: " << cmd << "\n";
     }
 }
 
+// Сохраняет состояние всех структур базы данных в текстовый файл
 void Database::saveToFile(const std::string& filename) const {
     std::ofstream file(filename);
     if (!file.is_open()) return;
@@ -388,28 +397,33 @@ void Database::saveToFile(const std::string& filename) const {
     for (int i = 0; i < openTableCount; ++i) openTables[i].save(file);
 }
 
+// Загружает и восстанавливает все структуры базы данных из текстового файла
 void Database::loadFromFile(const std::string& filename) {
     std::ifstream file(filename);
-    if (!file.is_open()) {
-        std::cout << "Файл не найден, будет создан новый: " << filename << "\n";
-        return;
-    }
-    destroy();
+    if (!file.is_open()) return;
 
-    if (file >> arrayCount)
-        for (int i = 0; i < arrayCount; ++i) arrays[i].load(file);
-    if (file >> forwardListCount)
-        for (int i = 0; i < forwardListCount; ++i) forwardLists[i].load(file);
-    if (file >> doubleListCount)
-        for (int i = 0; i < doubleListCount; ++i) doubleLists[i].load(file);
-    if (file >> stackCount)
-        for (int i = 0; i < stackCount; ++i) stacks[i].load(file);
-    if (file >> queueCount)
-        for (int i = 0; i < queueCount; ++i) queues[i].load(file);
-    if (file >> treeCount)
-        for (int i = 0; i < treeCount; ++i) trees[i].load(file);
-    if (file >> chainTableCount)
-        for (int i = 0; i < chainTableCount; ++i) chainTables[i].load(file);
-    if (file >> openTableCount)
-        for (int i = 0; i < openTableCount; ++i) openTables[i].load(file);
+    destroy();
+    file >> arrayCount;
+    for (int i = 0; i < arrayCount; ++i) arrays[i].load(file);
+
+    file >> forwardListCount;
+    for (int i = 0; i < forwardListCount; ++i) forwardLists[i].load(file);
+
+    file >> doubleListCount;
+    for (int i = 0; i < doubleListCount; ++i) doubleLists[i].load(file);
+
+    file >> stackCount;
+    for (int i = 0; i < stackCount; ++i) stacks[i].load(file);
+
+    file >> queueCount;
+    for (int i = 0; i < queueCount; ++i) queues[i].load(file);
+
+    file >> treeCount;
+    for (int i = 0; i < treeCount; ++i) trees[i].load(file);
+
+    file >> chainTableCount;
+    for (int i = 0; i < chainTableCount; ++i) chainTables[i].load(file);
+
+    file >> openTableCount;
+    for (int i = 0; i < openTableCount; ++i) openTables[i].load(file);
 }

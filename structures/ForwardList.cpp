@@ -1,9 +1,12 @@
+//реализация односвяз списка
 #include "ForwardList.h"
 
+// Конструктор: инициализирует пустой односвязный список
 ForwardList::ForwardList() : head(nullptr) {
     name[0] = '\0';
 }
 
+// Деструктор: последовательно удаляет все узлы списка от головы до конца и освобождает память
 ForwardList::~ForwardList() {
     while (head != nullptr) {
         Node* next = head->next;
@@ -12,20 +15,24 @@ ForwardList::~ForwardList() {
     }
 }
 
+// Устанавливает строковое имя списка (с защитой от переполнения буфера)
 void ForwardList::setName(const char* n) {
     std::strncpy(name, n, 19);
     name[19] = '\0';
 }
 
+// Возвращает текущее имя списка
 const char* ForwardList::getName() const {
     return name;
 }
 
+// Очищает текущий список и создаёт новый с одним начальным узлом keyBegin
 void ForwardList::create(const std::string& keyBegin) {
     while (head != nullptr) deleteHead();
     head = new Node(keyBegin);
 }
 
+// Вставляет новый узел со значением key сразу после заданного узла targetNode за O(1)
 void ForwardList::addNode(Node* targetNode, const std::string& key) {
     if (targetNode == nullptr) return;
     Node* newNode = new Node(key);
@@ -33,6 +40,7 @@ void ForwardList::addNode(Node* targetNode, const std::string& key) {
     targetNode->next = newNode;
 }
 
+// Добавляет новый узел со значением key в конец списка (требует прохода до последнего элемента — O(n))
 void ForwardList::addToEnd(const std::string& key) {
     Node* newNode = new Node(key);
     if (head == nullptr) {
@@ -46,12 +54,14 @@ void ForwardList::addToEnd(const std::string& key) {
     current->next = newNode;
 }
 
+// Добавляет новый узел со значением key в начало (голову) списка за O(1)
 void ForwardList::addToBeginning(const std::string& key) {
     Node* newNode = new Node(key);
     newNode->next = head;
     head = newNode;
 }
 
+// Вставляет новый узел перед узлом targetNode (ищет предшествующий узел проходом от головы — O(n))
 void ForwardList::addBeforeNode(Node* targetNode, const std::string& key) {
     if (targetNode == nullptr || head == nullptr) return;
     if (head == targetNode) {
@@ -69,6 +79,7 @@ void ForwardList::addBeforeNode(Node* targetNode, const std::string& key) {
     }
 }
 
+// Удаляет узел, стоящий непосредственно после targetNode, за O(1)
 void ForwardList::deleteAfterNode(Node* targetNode) {
     if (targetNode == nullptr || targetNode->next == nullptr) return;
     Node* toDelete = targetNode->next;
@@ -76,6 +87,7 @@ void ForwardList::deleteAfterNode(Node* targetNode) {
     delete toDelete;
 }
 
+// Удаляет первый узел (голову) списка за O(1)
 void ForwardList::deleteHead() {
     if (head == nullptr) return;
     Node* temp = head;
@@ -83,6 +95,7 @@ void ForwardList::deleteHead() {
     delete temp;
 }
 
+// Удаляет последний узел (хвост) списка (ищет предпоследний узел проходом от головы — O(n))
 void ForwardList::deleteTail() {
     if (head == nullptr) return;
     if (head->next == nullptr) {
@@ -98,6 +111,7 @@ void ForwardList::deleteTail() {
     current->next = nullptr;
 }
 
+// Удаляет узел, стоящий непосредственно перед targetNode, за O(n)
 void ForwardList::deleteBeforeNode(Node* targetNode) {
     if (targetNode == nullptr || head == nullptr || head == targetNode) return;
     if (head->next == targetNode) {
@@ -115,6 +129,7 @@ void ForwardList::deleteBeforeNode(Node* targetNode) {
     }
 }
 
+// Ищет первый узел со значением value и удаляет его из списка за O(n)
 bool ForwardList::deleteByValue(const std::string& value) {
     if (head == nullptr) return false;
     if (head->key == value) {
@@ -134,6 +149,7 @@ bool ForwardList::deleteByValue(const std::string& value) {
     return false;
 }
 
+// Ищет узел со значением value последовательным проходом от головы (возвращает nullptr, если не найден)
 Node* ForwardList::findNodeByValue(const std::string& value) const {
     Node* current = head;
     while (current != nullptr) {
@@ -143,6 +159,7 @@ Node* ForwardList::findNodeByValue(const std::string& value) const {
     return nullptr;
 }
 
+// Выводит имя односвязного списка и все его элементы в консоль в формате a -> b -> NULL
 void ForwardList::print() const {
     std::cout << "Односвязный список " << name << ": ";
     Node* current = head;
@@ -153,10 +170,12 @@ void ForwardList::print() const {
     std::cout << "NULL\n";
 }
 
+// Возвращает указатель на первый узел (голову) списка
 Node* ForwardList::getFirst() const {
     return head;
 }
 
+// Сохраняет имя, количество элементов и все ключи списка в текстовый файловый поток
 void ForwardList::save(std::ofstream& file) const {
     int count = 0;
     for (Node* c = head; c != nullptr; c = c->next) count++;
@@ -165,6 +184,7 @@ void ForwardList::save(std::ofstream& file) const {
     file << "\n";
 }
 
+// Очищает текущий список и загружает его элементы из текстового файлового потока
 void ForwardList::load(std::ifstream& file) {
     while (head != nullptr) deleteHead();
     int count = 0;
